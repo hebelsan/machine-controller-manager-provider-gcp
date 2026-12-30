@@ -97,6 +97,13 @@ type GCPProviderSpec struct {
 	// Region: in which instance is to be deployed
 	Region string `json:"region"`
 
+	// ResourcePolicies: Resource policies to attach to the instance, e.g. a compact placement policy.
+	// Each entry is either the name of a policy in the instance's project and region,
+	// or a resource URL of the form [https://www.googleapis.com/compute/v1/]projects/<project>/regions/<region>/resourcePolicies/<name>.
+	// The policies must already exist and are only applied when the instance is created.
+	// +optional
+	ResourcePolicies []string `json:"resourcePolicies,omitempty"`
+
 	// Scheduling: Sets the scheduling options for this instance.
 	Scheduling GCPScheduling `json:"scheduling"`
 

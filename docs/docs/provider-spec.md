@@ -235,6 +235,23 @@ string
 </tr>
 <tr>
 <td>
+<code>resourcePolicies</code>
+</td>
+<td>
+<em>
+[]string
+</em>
+</td>
+<td>
+<em>(Optional)</em>
+<p>ResourcePolicies: Resource policies to attach to the instance, e.g. a compact placement policy.
+Each entry is either the name of a policy in the instance&rsquo;s project and region,
+or a resource URL of the form [<a href="https://www.googleapis.com/compute/v1/]projects/">https://www.googleapis.com/compute/v1/]projects/</a><project>/regions/<region>/resourcePolicies/<name>.
+The policies must already exist and are only applied when the instance is created.</p>
+</td>
+</tr>
+<tr>
+<td>
 <code>scheduling</code>
 </td>
 <td>

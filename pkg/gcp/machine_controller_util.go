@@ -103,6 +103,8 @@ func (ms *MachinePlugin) CreateMachineUtil(_ context.Context, machineName string
 		}
 	}
 
+	instance.ResourcePolicies = resourcePolicyURLs(project, providerSpec.Region, providerSpec.ResourcePolicies)
+
 	if providerSpec.Description != nil {
 		instance.Description = *providerSpec.Description
 	}
@@ -501,4 +503,17 @@ func checkIfResourceExhaustedError(opErr *compute.OperationErrorErrors, errorMes
 		return &errors2.MachineResourceExhaustedError{Msg: combinedErrMsg}
 	}
 	return fmt.Errorf("%s", combinedErrMsg)
+}
+
+// resourcePolicyURLs expands bare resource policy names to partial URLs in the given project and region.
+// Entries that already are URLs are passed through unchanged.
+func resourcePolicyURLs(project, region string, policies []string) []string {
+	var urls []string
+	for _, policy := range policies {
+		if !strings.Contains(policy, "/") {
+			policy = fmt.Sprintf("projects/%s/regions/%s/resourcePolicies/%s", project, region, policy)
+		}
+		urls = append(urls, policy)
+	}
+	return urls
 }

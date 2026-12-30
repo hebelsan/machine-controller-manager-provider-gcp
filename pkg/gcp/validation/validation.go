@@ -6,6 +6,7 @@ package validation
 
 import (
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -36,6 +37,7 @@ func ValidateProviderSpec(spec *api.GCPProviderSpec) []error {
 	allErrs = append(allErrs, validateGCPMetadata(spec.Metadata, fldPath.Child("metadata"))...)
 	allErrs = append(allErrs, validateGCPGpu(spec.Gpu, fldPath.Child("gpu"))...)
 	allErrs = append(allErrs, validateGCPScheduling(spec.Scheduling, spec.Gpu, fldPath.Child("scheduling"))...)
+	allErrs = append(allErrs, validateResourcePolicies(spec.ResourcePolicies, spec.Region, fldPath.Child("resourcePolicies"))...)
 
 	return allErrs
 }
@@ -214,6 +216,43 @@ func validateGCPGpu(gpu *api.GCPGpu, fldPath *field.Path) []error {
 
 		if gpu.Count == 0 {
 			allErrs = append(allErrs, field.Forbidden(fldPath.Child("count"), "gpu count must be > 0"))
+		}
+	}
+
+	return allErrs
+}
+
+var (
+	// resourcePolicyNameRegex matches a GCE resource name (RFC 1035).
+	resourcePolicyNameRegex = regexp.MustCompile(`^[a-z]([-a-z0-9]{0,61}[a-z0-9])?$`)
+	// resourcePolicyURLRegex matches a full or partial resource policy URL and captures its region.
+	resourcePolicyURLRegex = regexp.MustCompile(`^(https://www\.googleapis\.com/compute/v1/)?projects/[^/]+/regions/([^/]+)/resourcePolicies/[a-z]([-a-z0-9]{0,61}[a-z0-9])?$`)
+)
+
+func validateResourcePolicies(policies []string, region string, fldPath *field.Path) []error {
+	var allErrs []error
+
+	seen := make(map[string]struct{}, len(policies))
+	for i, policy := range policies {
+		idxPath := fldPath.Index(i)
+
+		if _, ok := seen[policy]; ok {
+			allErrs = append(allErrs, field.Duplicate(idxPath, policy))
+			continue
+		}
+		seen[policy] = struct{}{}
+
+		if resourcePolicyNameRegex.MatchString(policy) {
+			continue
+		}
+
+		matches := resourcePolicyURLRegex.FindStringSubmatch(policy)
+		if matches == nil {
+			allErrs = append(allErrs, field.Invalid(idxPath, policy, "must be a resource policy name or a URL of the form [https://www.googleapis.com/compute/v1/]projects/<project>/regions/<region>/resourcePolicies/<name>"))
+			continue
+		}
+		if matches[2] != region {
+			allErrs = append(allErrs, field.Invalid(idxPath, policy, fmt.Sprintf("resource policy must be in the instance's region %q", region)))
 		}
 	}
 

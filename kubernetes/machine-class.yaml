@@ -36,6 +36,8 @@ providerSpec:
       ipv6accessType: "EXTERNAL" # Configures IPv6 access type as external, allowing IPv6 traffic from outside the network.
       ipCidrRange: "/24" # Specifies the CIDR range for the secondary IP range used by the instance.
       subnetworkRangeName: "ipv4-cidr-range" # The name of the secondary IPv4 Range.
+# resourcePolicies: # Existing resource policies to attach to the instance, e.g. a compact placement policy (optional).
+#   - my-compact-policy # Name of a policy in the instance's project and region, or a projects/<project>/regions/<region>/resourcePolicies/<name> URL.
   scheduling:
     automaticRestart: true # Automatic restart of instance
     onHostMaintenance: MIGRATE # Host maintainance
